@@ -71,14 +71,14 @@ const languageMenu = document.getElementById('lang-dropdown');
 const languageButton = document.querySelector('.language-button');
 const languageChoices = [...languageMenu.querySelectorAll('[data-locale]')];
 const chapters = [...document.querySelectorAll('#home > .chapter')];
-const fadeTargets = [...document.querySelectorAll('#home .hero-copy, #home .application-heading, #home .fallback-artwork img, #home .application-copy > p, #home .store-actions, #home .application-links, #home .contact > h2, #home .contact > p, #home .contact-email, #home .social-links')];
+const fadeTargets = [...document.querySelectorAll('#home .hero-copy > *, #home .scroll-arrow, #home .application-heading, #home .fallback-artwork img, #home .application-copy > p, #home .store-actions, #home .application-links, #home .contact > h2, #home .contact > p, #home .contact-email, #home .social-links')];
 fadeTargets.forEach(element=>element.classList.add('scroll-fade'));
 let scene;
 let scrollFrame = 0;
 let languageRequest = 0;
 const languageFonts = new Map();
 const fadeValues = new Map(fadeTargets.map(element=>[element,1]));
-const fadeApplications = new Map(fadeTargets.map(element=>[element,element.closest('.application')]));
+const fadeChapters = new Map(fadeTargets.map(element=>[element,element.closest('.chapter')]));
 let fadeTime = 0;
 let lastRenderedScroll = scrollY;
 
@@ -166,15 +166,13 @@ function refreshScroll(now=performance.now(),immediate=false) {
   const remainingScroll=maximumScroll-scrollPosition;
   const smooth=value=>{const p=Math.max(0,Math.min(1,value));return p*p*(3-2*p);};
   const fading=scrollPosition>1;
-  const applicationFades=new Map();
+  // Every element fades out over the same scroll distance, whatever its size or section.
+  const exitDistance=Math.min(200,Math.max(140,viewportHeight*.22));
+  // A section is fully faded by the time the following section's anchor is reached.
+  const chapterExits=new Map();
   for(let index=0;index<positions.length-1;index++){
-    const {element,rect}=positions[index];
-    if(!element.classList.contains('application'))continue;
-    const ownAnchor=Math.max(0,Math.min(maximumScroll,rect.top+scrollPosition-scrollPadding));
-    const nextAnchor=Math.max(0,Math.min(maximumScroll,positions[index+1].rect.top+scrollPosition-scrollPadding));
-    const distance=Math.min(Math.max(180,viewportHeight*.35),Math.max(1,nextAnchor-ownAnchor));
-    // The preceding app is fully faded when the following section's anchor is reached.
-    applicationFades.set(element,smooth((nextAnchor-scrollPosition)/distance));
+    const nextAnchor=positions[index+1].rect.top+scrollPosition-scrollPadding;
+    chapterExits.set(positions[index].element,Math.max(0,Math.min(maximumScroll,nextAnchor)));
   }
   const delta=fadeTime?Math.min((now-fadeTime)/1000,.1):1/60;
   const blend=1-Math.exp(-delta*16);
@@ -190,18 +188,12 @@ function refreshScroll(now=performance.now(),immediate=false) {
     const normalEntryDistance=Math.min(280,Math.max(180,viewportHeight*.28+anticipation));
     const visibleAtPageEnd=Math.max(1,viewportHeight+anticipation-rect.top+remainingScroll);
     const entryDistance=Math.min(normalEntryDistance,visibleAtPageEnd);
-    const center=rect.top+Math.min(rect.height,viewportHeight*.7)/2;
     const outside=rect.bottom<=topEdge || rect.top>=viewportHeight;
     const documentTop=rect.top+scrollPosition;
     const visibleAtPageStart=documentTop<viewportHeight && documentTop+rect.height>topEdge;
-    const initialCenter=documentTop+Math.min(rect.height,viewportHeight*.7)/2;
-    const exitStart=visibleAtPageStart?Math.min(topEdge+viewportHeight*.32,initialCenter):topEdge+viewportHeight*.32;
-    const exitEnd=Math.min(topEdge-Math.min(rect.height*.5,viewportHeight*.1),exitStart-1);
     const entering=visibleAtPageStart?1:smooth((viewportHeight+anticipation-rect.top)/entryDistance);
-    const application=fadeApplications.get(element);
-    const leaving=application
-      ? smooth((rect.bottom-topEdge)/Math.min(100,Math.max(40,rect.height*.5)))*(applicationFades.get(application)??1)
-      : smooth((center-exitEnd)/Math.max(1,exitStart-exitEnd));
+    const exitScroll=Math.min(documentTop+rect.height-topEdge,chapterExits.get(fadeChapters.get(element))??Infinity);
+    const leaving=smooth((exitScroll-scrollPosition)/exitDistance);
     const target=fading?(outside?0:entering*leaving):1;
     const currentOpacity=lastRenderedScroll<=1&&fading&&!visibleAtPageStart?0:fadeValues.get(element);
     const change=(target-currentOpacity)*blend;
