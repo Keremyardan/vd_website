@@ -51,7 +51,7 @@ document.getElementById('app').innerHTML = `
   </header>
   <main>
     <div class="view" id="home">
-      <section class="chapter introduction" id="hero" aria-labelledby="hero-title"><div class="hero-copy"><div id="hero-company-logo">${picture('company','company-logo','Company Logo','hero-company-logo')}</div><h1 id="hero-title" data-copy="hero.title">${t.hero.title}</h1><p id="hero-subtitle" data-copy="hero.subtitle">${t.hero.subtitle}</p></div><a class="scroll-arrow" href="#mooddrake" aria-label="MoodDrake"><svg viewBox="0 0 24 36" aria-hidden="true"><path d="M12 2v29M4 24l8 8 8-8" fill="none" stroke="currentColor"/></svg></a></section>
+      <section class="chapter introduction" id="hero" aria-labelledby="hero-title"><div class="hero-copy"><div id="hero-company-logo">${picture('company','company-logo','Company Logo','hero-company-logo')}</div><h1 id="hero-title" data-copy="hero.title">${t.hero.title}</h1><p id="hero-subtitle" data-copy="hero.subtitle">${t.hero.subtitle}</p></div></section>
       ${applications}
       ${cocinovaApplication}
       <section class="chapter contact" id="contact"><h2 data-copy="contact.title">${t.contact.title}</h2><p data-copy="contact.subtitle">${t.contact.subtitle}</p><div class="contact-email">${copy.contactLinks[0]}</div><div class="social-links">${copy.contactLinks.slice(1).join('')}</div></section>
@@ -71,7 +71,7 @@ const languageMenu = document.getElementById('lang-dropdown');
 const languageButton = document.querySelector('.language-button');
 const languageChoices = [...languageMenu.querySelectorAll('[data-locale]')];
 const chapters = [...document.querySelectorAll('#home > .chapter')];
-const fadeTargets = [...document.querySelectorAll('#home .hero-copy > *, #home .scroll-arrow, #home .application-heading, #home .fallback-artwork img, #home .application-copy > p, #home .store-actions, #home .application-links, #home .contact > h2, #home .contact > p, #home .contact-email, #home .social-links')];
+const fadeTargets = [...document.querySelectorAll('#home .hero-copy > *, #home .application-heading, #home .fallback-artwork img, #home .application-copy > p, #home .store-actions, #home .application-links, #home .contact > h2, #home .contact > p, #home .contact-email, #home .social-links')];
 fadeTargets.forEach(element=>element.classList.add('scroll-fade'));
 let scene;
 let scrollFrame = 0;
